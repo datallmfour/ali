@@ -1,16 +1,11 @@
 <script lang="ts">
 	import { getContext } from 'svelte';
-	import { embed, showTabs, showEmbeds } from '$lib/stores';
-	import { isValidHttpUrl } from '$lib/utils';
-	import { getCitations } from '$lib/utils/citations';
-
 	import CitationModal from './Citations/CitationModal.svelte';
+	import { embed, showControls, showEmbeds } from '$lib/stores';
 
 	const i18n = getContext('i18n');
 
 	export let id = '';
-	export let chatId = '';
-
 	export let sources = [];
 	export let readOnly = false;
 
@@ -25,103 +20,43 @@
 
 	let selectedCitation: any = null;
 
-	export const showSourceModal = (sourceId) => {
-		// "2#page" and 2 both name citation number 2
-		const number = typeof sourceId === 'string' ? parseInt(sourceId.split('#')[0]) : sourceId;
-		const citation = citations.find((citation) => citation.number === number);
-		if (citation) openCitation(citation, sourceId);
-	};
+	export const showSourceModal = (sourceIdx) => {
+		if (citations[sourceIdx]) {
+			console.log('Showing citation modal for:', citations[sourceIdx]);
 
-	const openCitation = (citation, sourceId) => {
-		console.log('Showing citation modal for:', citation);
-
-		// A cited file opens beside the chat, at the cited page when one is known. Web pages,
-		// and files that cannot be previewed, show their retrieved text in the popup.
-		const metadata = citation.metadata?.[0];
-		const fileName = String(metadata?.name ?? citation.source?.name ?? '');
-		if (
-			!readOnly &&
-			metadata?.file_id &&
-			!metadata.external &&
-			!['note', 'chat'].includes(citation.source?.type) &&
-			!isValidHttpUrl(fileName) &&
-			!/\.(doc|ppt|odt|ods|odp|rtf|epub|msg)$/i.test(fileName)
-		) {
-			showTabs.set(true);
-			showEmbeds.set(true);
-			embed.set({
-				file: {
-					id: metadata.file_id,
-					page: Number.isInteger(metadata.page) ? metadata.page + 1 : null,
-					// The cited passages of this file, each with its page and relevance
-					passages: (citation.document ?? [])
-						.map((text, i) => ({
-							text,
-							metadata: citation.metadata?.[i],
-							distance: showRelevance ? citation.distances?.[i] : undefined
-						}))
-						.filter((passage) => passage.metadata?.file_id === metadata.file_id)
-						.map(({ text, metadata, distance }) => ({
-							text,
-							page: Number.isInteger(metadata?.page) ? metadata.page + 1 : null,
-							distance
-						})),
-					showPercentage
-				},
-				title: fileName,
-				chatId: chatId
-			});
-			return;
-		}
-
-		if (citation.source?.embed_url) {
-			const embedUrl = citation.source.embed_url;
-			// The embed panel renders anything it cannot read as a URL as raw HTML
-			if (typeof embedUrl === 'string' && (isValidHttpUrl(embedUrl) || embedUrl.startsWith('//'))) {
-				if (readOnly) {
-					// Open in new tab if readOnly
-					window.open(embedUrl, '_blank');
-					return;
+			if (citations[sourceIdx]?.source?.embed_url) {
+				const embedUrl = citations[sourceIdx].source.embed_url;
+				if (embedUrl) {
+					if (readOnly) {
+						// Open in new tab if readOnly
+						window.open(embedUrl, '_blank');
+						return;
+					} else {
+						showControls.set(true);
+						showEmbeds.set(true);
+						embed.set({
+							title: citations[sourceIdx]?.source?.name || 'Embedded Content',
+							url: embedUrl
+						});
+					}
 				} else {
-					showTabs.set(true);
-					showEmbeds.set(true);
-					embed.set({
-						url: embedUrl,
-						title: citation.source?.name || 'Embedded Content',
-						source: citation,
-						chatId: chatId,
-						messageId: id,
-						sourceId: sourceId
-					});
+					selectedCitation = citations[sourceIdx];
+					showCitationModal = true;
 				}
 			} else {
-				selectedCitation = citation;
+				selectedCitation = citations[sourceIdx];
 				showCitationModal = true;
 			}
-		} else {
-			selectedCitation = citation;
-			showCitationModal = true;
 		}
 	};
 
-	// Passages read rather than searched for have no distance
-	const getDistances = (sources: any[]): number[] =>
-		sources
-			.flatMap((citation) => citation.distances ?? [])
-			.filter((distance) => typeof distance === 'number');
-
 	function calculateShowRelevance(sources: any[]) {
-		const distances = getDistances(sources);
-		const inRange = distances.filter((d) => d >= -1 && d <= 1).length;
-		const outOfRange = distances.length - inRange;
+		const distances = sources.flatMap((citation) => citation.distances ?? []);
+		const inRange = distances.filter((d) => d !== undefined && d >= -1 && d <= 1).length;
+		const outOfRange = distances.filter((d) => d !== undefined && (d < -1 || d > 1)).length;
 
 		if (distances.length === 0) {
 			return false;
-		}
-
-		// A single distance cannot be an outlier
-		if (distances.length === 1) {
-			return true;
 		}
 
 		if (
@@ -135,11 +70,51 @@
 	}
 
 	function shouldShowPercentage(sources: any[]) {
-		return getDistances(sources).every((d) => d >= -1 && d <= 1);
+		const distances = sources.flatMap((citation) => citation.distances ?? []);
+		return distances.every((d) => d !== undefined && d >= -1 && d <= 1);
 	}
 
 	$: {
-		citations = getCitations(sources);
+		citations = sources.reduce((acc, source) => {
+			if (Object.keys(source).length === 0) {
+				return acc;
+			}
+
+			source?.document?.forEach((document, index) => {
+				const metadata = source?.metadata?.[index];
+				const distance = source?.distances?.[index];
+
+				// Within the same citation there could be multiple documents
+				const id = metadata?.source ?? source?.source?.id ?? 'N/A';
+				let _source = source?.source;
+
+				if (metadata?.name) {
+					_source = { ..._source, name: metadata.name };
+				}
+
+				if (id.startsWith('http://') || id.startsWith('https://')) {
+					_source = { ..._source, name: id, url: id };
+				}
+
+				const existingSource = acc.find((item) => item.id === id);
+
+				if (existingSource) {
+					existingSource.document.push(document);
+					existingSource.metadata.push(metadata);
+					if (distance !== undefined) existingSource.distances.push(distance);
+				} else {
+					acc.push({
+						id: id,
+						source: _source,
+						document: [document],
+						metadata: metadata ? [metadata] : [],
+						distances: distance !== undefined ? [distance] : []
+					});
+				}
+			});
+
+			return acc;
+		}, []);
 		console.log('citations', citations);
 
 		showRelevance = calculateShowRelevance(citations);
@@ -166,11 +141,7 @@
 	{@const urlCitations = citations.filter((c) => c?.source?.name?.startsWith('http'))}
 	<div class=" py-1 -mx-0.5 w-full flex gap-1 items-center flex-wrap">
 		<button
-			class="text-xs font-normal text-base-600 dark:text-base-300 px-3.5 h-8 rounded-full hover:bg-base-100 dark:hover:bg-base-800 transition flex items-center gap-1 border border-base-50 dark:border-base-850/30"
-			aria-label={citations.length === 1
-				? $i18n.t('Toggle 1 source')
-				: $i18n.t('Toggle {{COUNT}} sources', { COUNT: citations.length })}
-			aria-expanded={showCitations}
+			class="text-xs font-medium text-gray-600 dark:text-gray-300 px-3.5 h-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition flex items-center gap-1 border border-gray-50 dark:border-gray-850/30"
 			on:click={() => {
 				showCitations = !showCitations;
 			}}
@@ -181,23 +152,9 @@
 						<img
 							src="https://www.google.com/s2/favicons?sz=32&domain={citation.source.name}"
 							alt="favicon"
-							class="size-4 rounded-full shrink-0 border border-base-0 dark:border-base-850 bg-base-0 dark:bg-base-900"
-							on:error={(e) => {
-								// LICENSE covers this Open WebUI fallback logo.
-								// Do not alter, remove, obscure, or replace it except as LICENSE permits:
-								// https://docs.openwebui.com/license.
-								e.target.src = '/favicon.png';
-							}}
+							class="size-4 rounded-full shrink-0 border border-white dark:border-gray-850 bg-white dark:bg-gray-900"
 						/>
 					{/each}
-					{#if citations.length > 3}
-						<div
-							class="size-4 rounded-full shrink-0 border border-base-0 dark:border-base-850 bg-base-100 dark:bg-base-800 flex items-center justify-center text-[0.5rem] font-normal text-base-500 dark:text-base-400 whitespace-nowrap tracking-tighter"
-							aria-hidden="true"
-						>
-							+{citations.length - Math.min(urlCitations.length, 3)}
-						</div>
-					{/if}
 				</div>
 			{/if}
 			<div>
@@ -219,17 +176,17 @@
 			{#each citations as citation, idx}
 				<button
 					id={`source-${id}-${idx + 1}`}
-					aria-label={$i18n.t('View source: {{name}}', {
-						name: `${idx + 1} ${decodeString(citation.source.name)}`
-					})}
-					class="no-toggle outline-hidden flex dark:text-base-300 bg-transparent text-base-600 rounded-xl gap-1.5 items-center"
-					on:click={() => openCitation(citation, citation.number)}
+					class="no-toggle outline-hidden flex dark:text-gray-300 bg-transparent text-gray-600 rounded-xl gap-1.5 items-center"
+					on:click={() => {
+						showCitationModal = true;
+						selectedCitation = citation;
+					}}
 				>
-					<div class=" font-normal bg-base-50 dark:bg-base-850 rounded-md px-1">
+					<div class=" font-medium bg-gray-50 dark:bg-gray-850 rounded-md px-1">
 						{idx + 1}
 					</div>
 					<div
-						class="flex-1 truncate hover:text-base-1000 dark:text-base-0/60 dark:hover:text-base-0 transition text-left"
+						class="flex-1 truncate hover:text-black dark:text-white/60 dark:hover:text-white transition text-left"
 					>
 						{decodeString(citation.source.name)}
 					</div>
