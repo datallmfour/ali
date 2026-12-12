@@ -28,13 +28,7 @@ export const getMemories = async (token: string) => {
 	return res;
 };
 
-export const addNewMemory = async (
-	token: string,
-	content: string,
-	type = 'user',
-	path = '',
-	folderId: string | null = null
-) => {
+export const addNewMemory = async (token: string, content: string) => {
 	let error = null;
 
 	const res = await fetch(`${WEBUI_API_BASE_URL}/memories/add`, {
@@ -45,10 +39,7 @@ export const addNewMemory = async (
 			authorization: `Bearer ${token}`
 		},
 		body: JSON.stringify({
-			content: content,
-			type,
-			path,
-			folder_id: folderId
+			content: content
 		})
 	})
 		.then(async (res) => {
@@ -68,15 +59,8 @@ export const addNewMemory = async (
 	return res;
 };
 
-export const updateMemoryById = async (
-	token: string,
-	id: string,
-	content: string,
-	type?: string,
-	path?: string
-) => {
+export const updateMemoryById = async (token: string, id: string, content: string) => {
 	let error = null;
-	const body = { content, ...(type ? { type } : {}), ...(path !== undefined ? { path } : {}) };
 
 	const res = await fetch(`${WEBUI_API_BASE_URL}/memories/${id}/update`, {
 		method: 'POST',
@@ -85,7 +69,9 @@ export const updateMemoryById = async (
 			'Content-Type': 'application/json',
 			authorization: `Bearer ${token}`
 		},
-		body: JSON.stringify(body)
+		body: JSON.stringify({
+			content: content
+		})
 	})
 		.then(async (res) => {
 			if (!res.ok) throw await res.json();

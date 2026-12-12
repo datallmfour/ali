@@ -7,35 +7,21 @@
 
 	import { deleteGroupById, updateGroupById } from '$lib/apis/groups';
 
-	/** @type {import('../Groups.svelte').GroupListItem[]} */
-	export let groups = [];
-	/** @type {() => Promise<void>} */
-	export let onDeleted;
-	export let open = false;
-	export let draggable = false;
-	/** @type {(event: DragEvent) => void} */
-	export let onDragStart = () => {};
-	export let onDragEnd = () => {};
+	import Pencil from '$lib/components/icons/Pencil.svelte';
+	import User from '$lib/components/icons/User.svelte';
+	import UserCircleSolid from '$lib/components/icons/UserCircleSolid.svelte';
 	import EditGroupModal from './EditGroupModal.svelte';
 
 	export let group = {
-		id: '',
 		name: 'Admins',
-		path: 'Admins',
-		description: '',
-		permissions: {},
-		user_ids: [1, 2, 3],
-		member_count: 0
+		user_ids: [1, 2, 3]
 	};
 	export let defaultPermissions = {};
 
 	export let setGroups = () => {};
-	/** @type {(group: any) => void} */
-	export let updateGroup = () => {};
 
 	let showEdit = false;
 
-	/** @param {any} _group */
 	const updateHandler = async (_group) => {
 		const res = await updateGroupById(localStorage.token, group.id, _group).catch((error) => {
 			toast.error(`${error}`);
@@ -44,9 +30,8 @@
 
 		if (res) {
 			toast.success($i18n.t('Group updated successfully'));
-			await setGroups();
+			setGroups();
 		}
-		return !!res;
 	};
 
 	const deleteHandler = async () => {
@@ -57,17 +42,13 @@
 
 		if (res) {
 			toast.success($i18n.t('Group deleted successfully'));
-			await onDeleted();
+			setGroups();
 		}
-		return !!res;
 	};
-
-	// The table row opens the editor too.
-	export const edit = () => (showEdit = true);
 
 	onMount(() => {
 		const groupId = $page.url.searchParams.get('id');
-		if (open || (groupId && groupId === group.id)) {
+		if (groupId && groupId === group.id) {
 			showEdit = true;
 		}
 	});
@@ -77,28 +58,35 @@
 	bind:show={showEdit}
 	edit
 	{group}
-	{groups}
 	{defaultPermissions}
-	tabs={['general', 'permissions', 'users', 'preview']}
 	onSubmit={updateHandler}
 	onDelete={deleteHandler}
-	onMemberChange={updateGroup}
 />
 
-<!-- The name cell of the Groups table; the row's other cells show members and permissions. -->
 <button
-	type="button"
-	data-focus-row={group.id}
-	class="group flex min-w-0 cursor-pointer items-center gap-2 px-1.5 text-start"
-	{draggable}
-	on:dragstart={onDragStart}
-	on:dragend={onDragEnd}
-	title={group.path}
-	on:click|stopPropagation={edit}
+	class="flex items-center gap-3 justify-between px-1 text-xs w-full transition"
+	on:click={() => {
+		showEdit = true;
+	}}
 >
-	<span class="line-clamp-1 text-base-900 group-hover:underline dark:text-base-0">{group.name}</span
-	>
-	{#if group?.description}
-		<span class="hidden min-w-0 truncate sm:block">{group.description}</span>
-	{/if}
+	<div class="flex items-center gap-1.5 w-full font-medium flex-1">
+		<div>
+			<UserCircleSolid className="size-4" />
+		</div>
+		<div class="line-clamp-1">
+			{group.name}
+		</div>
+	</div>
+
+	<div class="flex items-center gap-1.5 w-fit font-medium text-right justify-end">
+		{group?.member_count}
+
+		<div>
+			<User className="size-3.5" />
+		</div>
+
+		<div class=" rounded-lg p-1 hover:bg-gray-100 dark:hover:bg-gray-850 transition">
+			<Pencil className="size-3.5" />
+		</div>
+	</div>
 </button>
