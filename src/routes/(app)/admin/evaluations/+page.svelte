@@ -1,9 +1,12 @@
-<script lang="ts">
+<script>
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
 
-	// The admin pages moved into Settings.
+	import Evaluations from '$lib/components/admin/Evaluations.svelte';
+
 	onMount(() => {
-		goto('/settings/admin/evaluations', { replaceState: true });
+		goto('/admin/evaluations/leaderboard');
 	});
 </script>
+
+<Evaluations />
