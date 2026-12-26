@@ -1,12 +1,10 @@
 <script lang="ts">
 	import { createEventDispatcher } from 'svelte';
-	import { settings } from '$lib/stores';
 	const dispatch = createEventDispatcher();
 
 	export let state = 'unchecked';
 	export let indeterminate = false;
 	export let disabled = false;
-	export let ariaLabel = '';
 
 	export let disabledClassName = 'opacity-50 cursor-not-allowed';
 
@@ -16,14 +14,10 @@
 </script>
 
 <button
-	class="focus-ring outline -outline-offset-1 outline-[1.5px] {state === 'unchecked' &&
-	($settings?.highContrastMode ?? false)
-		? 'outline-base-600'
-		: 'outline-base-200'} dark:outline-base-600 {state !== 'unchecked'
-		? 'bg-base-1000 outline-base-1000 '
-		: ($settings?.highContrastMode ?? false)
-			? 'hover:bg-base-50 dark:hover:bg-base-800'
-			: 'hover:outline-base-500 hover:bg-base-50 dark:hover:bg-base-800'} text-white transition-all rounded-sm inline-block w-3.5 h-3.5 relative {disabled
+	class=" outline -outline-offset-1 outline-[1.5px] outline-gray-200 dark:outline-gray-600 {state !==
+	'unchecked'
+		? 'bg-black outline-black '
+		: 'hover:outline-gray-500 hover:bg-gray-50 dark:hover:bg-gray-800'} text-white transition-all rounded-sm inline-block w-3.5 h-3.5 relative {disabled
 		? disabledClassName
 		: ''}"
 	on:click={() => {
@@ -43,13 +37,9 @@
 		}
 	}}
 	type="button"
-	role="checkbox"
-	aria-checked={indeterminate && _state !== 'checked' ? 'mixed' : _state === 'checked'}
-	aria-label={ariaLabel || undefined}
 	{disabled}
-	{...$$restProps}
 >
-	<div class="top-0 start-0 absolute w-full flex justify-center">
+	<div class="top-0 left-0 absolute w-full flex justify-center">
 		{#if _state === 'checked'}
 			<svg
 				class="w-3.5 h-3.5"
@@ -68,7 +58,7 @@
 			</svg>
 		{:else if indeterminate}
 			<svg
-				class="w-3 h-3.5 text-base-800 dark:text-base-0"
+				class="w-3 h-3.5 text-gray-800 dark:text-white"
 				aria-hidden="true"
 				xmlns="http://www.w3.org/2000/svg"
 				fill="none"

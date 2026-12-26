@@ -3,6 +3,6 @@
 	import { onMount } from 'svelte';
 
 	onMount(() => {
-		goto('/settings/admin/functions/create', { replaceState: true });
+		goto('/admin/functions/create');
 	});
 </script>

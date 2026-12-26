@@ -1,7 +1,6 @@
+from pydantic import BaseModel
 from abc import ABC, abstractmethod
 from typing import Any, Dict, List, Optional, Union
-
-from pydantic import BaseModel
 
 
 class VectorItem(BaseModel):
@@ -54,29 +53,15 @@ class VectorDBBase(ABC):
 
     @abstractmethod
     def search(
-        self,
-        collection_name: str,
-        vectors: List[List[Union[float, int]]],
-        filter: Optional[Dict] = None,
-        limit: int = 10,
+        self, collection_name: str, vectors: List[List[Union[float, int]]], limit: int
     ) -> Optional[SearchResult]:
         """Search for similar vectors in a collection."""
         pass
 
-    def hybrid_search(
-        self,
-        collection_name: str,
-        query: str,
-        vectors: List[List[Union[float, int]]],
-        filter: Optional[Dict] = None,
-        limit: int = 10,
-        hybrid_bm25_weight: float = 0.5,
-    ) -> Optional[SearchResult]:
-        """Search using a backend-native hybrid keyword/vector implementation when available."""
-        return None
-
     @abstractmethod
-    def query(self, collection_name: str, filter: Dict, limit: Optional[int] = None) -> Optional[GetResult]:
+    def query(
+        self, collection_name: str, filter: Dict, limit: Optional[int] = None
+    ) -> Optional[GetResult]:
         """Query vectors from a collection using metadata filter."""
         pass
 
@@ -84,10 +69,6 @@ class VectorDBBase(ABC):
     def get(self, collection_name: str) -> Optional[GetResult]:
         """Retrieve all vectors from a collection."""
         pass
-
-    def list_collections(self) -> Optional[List[str]]:
-        """Collection names as get and query take them; None when the backend can't list them."""
-        return None
 
     @abstractmethod
     def delete(
