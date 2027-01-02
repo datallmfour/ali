@@ -1,13 +1,20 @@
 <script>
-	import { getAccessToken } from '$lib/stores/session';
 	import {
 		addTagById,
 		deleteTagById,
 		getAllTags,
+		getChatList,
+		getChatListByTagName,
 		getTagsById,
 		updateChatById
 	} from '$lib/apis/chats';
-	import { tags as _tags } from '$lib/stores';
+	import {
+		tags as _tags,
+		chats,
+		pinnedChats,
+		currentChatPage,
+		scrollPaginationEnabled
+	} from '$lib/stores';
 	import { createEventDispatcher, onMount } from 'svelte';
 
 	const dispatch = createEventDispatcher();
@@ -16,17 +23,16 @@
 	import { toast } from 'svelte-sonner';
 
 	export let chatId = '';
-	export let disabled = false;
 	let tags = [];
 
 	const getTags = async () => {
-		return await getTagsById(getAccessToken(), chatId).catch(async (error) => {
+		return await getTagsById(localStorage.token, chatId).catch(async (error) => {
 			return [];
 		});
 	};
 
 	const addTag = async (tagName) => {
-		const res = await addTagById(getAccessToken(), chatId, tagName).catch(async (error) => {
+		const res = await addTagById(localStorage.token, chatId, tagName).catch(async (error) => {
 			toast.error(`${error}`);
 			return null;
 		});
@@ -35,24 +41,24 @@
 		}
 
 		tags = await getTags();
-		await updateChatById(getAccessToken(), chatId, {
+		await updateChatById(localStorage.token, chatId, {
 			tags: tags
 		});
 
-		await _tags.set(await getAllTags(getAccessToken()));
+		await _tags.set(await getAllTags(localStorage.token));
 		dispatch('add', {
 			name: tagName
 		});
 	};
 
 	const deleteTag = async (tagName) => {
-		const res = await deleteTagById(getAccessToken(), chatId, tagName);
+		const res = await deleteTagById(localStorage.token, chatId, tagName);
 		tags = await getTags();
-		await updateChatById(getAccessToken(), chatId, {
+		await updateChatById(localStorage.token, chatId, {
 			tags: tags
 		});
 
-		await _tags.set(await getAllTags(getAccessToken()));
+		await _tags.set(await getAllTags(localStorage.token));
 		dispatch('delete', {
 			name: tagName
 		});
@@ -67,7 +73,6 @@
 
 <Tags
 	{tags}
-	{disabled}
 	suggestionTags={$_tags ?? []}
 	on:delete={(e) => {
 		deleteTag(e.detail);

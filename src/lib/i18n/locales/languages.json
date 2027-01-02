@@ -16,10 +16,6 @@
 		"title": "Arabic (Bahrain)"
 	},
 	{
-		"code": "az-AZ",
-		"title": "Azerbaijani (Azərbaycanca)"
-	},
-	{
 		"code": "eu-ES",
 		"title": "Basque (Euskara)"
 	},
@@ -29,19 +25,23 @@
 	},
 	{
 		"code": "bs-BA",
-		"title": "Bosnian (Bosanski)"
+		"title": "Bosanski Latinica"
+	},
+	{
+		"code": "bo-TB",
+		"title": "Tibetan (བོད)"
 	},
 	{
 		"code": "bg-BG",
-		"title": "Bulgarian (Български)"
+		"title": "Bulgarian (български)"
 	},
 	{
 		"code": "ca-ES",
-		"title": "Catalan (Català)"
+		"title": "Catalan (català)"
 	},
 	{
 		"code": "ceb-PH",
-		"title": "Cebuano (Binisaya)"
+		"title": "Cebuano (Filipino)"
 	},
 	{
 		"code": "hr-HR",
@@ -49,27 +49,23 @@
 	},
 	{
 		"code": "cs-CZ",
-		"title": "Czech (Čeština)"
+		"title": "Czech (čeština)"
 	},
 	{
 		"code": "da-DK",
-		"title": "Danish (Dansk)"
+		"title": "Danish (Denmark)"
 	},
 	{
 		"code": "nl-NL",
-		"title": "Dutch (Nederlands)"
+		"title": "Dutch (Netherlands)"
 	},
 	{
 		"code": "et-EE",
 		"title": "Estonian (Eesti)"
 	},
 	{
-		"code": "fo-FO",
-		"title": "Faroese (Føroyskt)"
-	},
-	{
 		"code": "fi-FI",
-		"title": "Finnish (Suomi)"
+		"title": "Finnish (Suomalainen)"
 	},
 	{
 		"code": "fr-CA",
@@ -93,7 +89,7 @@
 	},
 	{
 		"code": "el-GR",
-		"title": "Greek (Ελληνικά)"
+		"title": "Greek (Ἑλλάδα)"
 	},
 	{
 		"code": "he-IL",
@@ -132,10 +128,6 @@
 		"title": "Korean (한국어)"
 	},
 	{
-		"code": "lv-LV",
-		"title": "Latvian (Latviešu)"
-	},
-	{
 		"code": "lt-LT",
 		"title": "Lithuanian (Lietuvių)"
 	},
@@ -145,7 +137,7 @@
 	},
 	{
 		"code": "nb-NO",
-		"title": "Norwegian Bokmål (Norsk bokmål)"
+		"title": "Norwegian Bokmål (Norway)"
 	},
 	{
 		"code": "fa-IR",
@@ -165,15 +157,15 @@
 	},
 	{
 		"code": "pa-IN",
-		"title": "Punjabi (ਪੰਜਾਬੀ)"
+		"title": "Punjabi (India)"
 	},
 	{
 		"code": "ro-RO",
-		"title": "Romanian (Română)"
+		"title": "Romanian (Romania)"
 	},
 	{
 		"code": "ru-RU",
-		"title": "Russian (Русский)"
+		"title": "Russian (Russia)"
 	},
 	{
 		"code": "sr-RS",
@@ -184,10 +176,6 @@
 		"title": "Slovak (Slovenčina)"
 	},
 	{
-		"code": "sl-SI",
-		"title": "Slovenian (Slovenščina)"
-	},
-	{
 		"code": "es-ES",
 		"title": "Spanish (Español)"
 	},
@@ -196,20 +184,8 @@
 		"title": "Swedish (Svenska)"
 	},
 	{
-		"code": "fil-PH",
-		"title": "Tagalog (Filipino)"
-	},
-	{
-		"code": "ta-IN",
-		"title": "Tamil (தமிழ்)"
-	},
-	{
 		"code": "th-TH",
-		"title": "Thai (ไทย)"
-	},
-	{
-		"code": "bo-TB",
-		"title": "Tibetan (བོད་སྐད་)"
+		"title": "Thailand (ไทย)"
 	},
 	{
 		"code": "tr-TR",

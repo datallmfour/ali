@@ -1,9 +1,8 @@
-<script lang="ts">
+<script>
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
 
-	// The admin pages moved into Settings.
-	onMount(() => {
-		goto('/settings/admin/users', { replaceState: true });
+	onMount(async () => {
+		await goto('/admin/users/overview');
 	});
 </script>

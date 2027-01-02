@@ -7,7 +7,7 @@ export const getAudioConfig = async (token: string) => {
 		method: 'GET',
 		headers: {
 			'Content-Type': 'application/json',
-			...(token && { Authorization: `Bearer ${token}` })
+			Authorization: `Bearer ${token}`
 		}
 	})
 		.then(async (res) => {
@@ -27,33 +27,21 @@ export const getAudioConfig = async (token: string) => {
 	return res;
 };
 
-export type RealtimeConfig = {
-	ENABLED: boolean;
-	PROVIDER: 'openai' | 'azure';
-	AUTH_TYPE: 'api_key' | 'microsoft_entra_id';
-	OPENAI_API_BASE_URL: string;
-	OPENAI_API_KEY: string;
-	MODEL: string;
-	VOICE: string;
-	TRANSCRIPTION_MODEL: string;
-	INPUT_PARAMS: Record<string, unknown> | null;
-	REALTIME_CALL_PROMPT_TEMPLATE: string | null;
+type OpenAIConfigForm = {
+	url: string;
+	key: string;
+	model: string;
+	speaker: string;
 };
 
-type AudioConfigForm = {
-	tts: Record<string, unknown>;
-	stt: Record<string, unknown>;
-	realtime?: Partial<RealtimeConfig>;
-};
-
-export const updateAudioConfig = async (token: string, payload: AudioConfigForm) => {
+export const updateAudioConfig = async (token: string, payload: OpenAIConfigForm) => {
 	let error = null;
 
 	const res = await fetch(`${AUDIO_API_BASE_URL}/config/update`, {
 		method: 'POST',
 		headers: {
 			'Content-Type': 'application/json',
-			...(token && { Authorization: `Bearer ${token}` })
+			Authorization: `Bearer ${token}`
 		},
 		body: JSON.stringify({
 			...payload
@@ -88,7 +76,7 @@ export const transcribeAudio = async (token: string, file: File, language?: stri
 		method: 'POST',
 		headers: {
 			Accept: 'application/json',
-			...(token && { authorization: `Bearer ${token}` })
+			authorization: `Bearer ${token}`
 		},
 		body: data
 	})
@@ -120,7 +108,7 @@ export const synthesizeOpenAISpeech = async (
 	const res = await fetch(`${AUDIO_API_BASE_URL}/speech`, {
 		method: 'POST',
 		headers: {
-			...(token && { Authorization: `Bearer ${token}` }),
+			Authorization: `Bearer ${token}`,
 			'Content-Type': 'application/json'
 		},
 		body: JSON.stringify({
@@ -158,7 +146,7 @@ export const getModels = async (token: string = ''): Promise<AvailableModelsResp
 		method: 'GET',
 		headers: {
 			'Content-Type': 'application/json',
-			...(token && { Authorization: `Bearer ${token}` })
+			Authorization: `Bearer ${token}`
 		}
 	})
 		.then(async (res) => {
@@ -186,7 +174,7 @@ export const getVoices = async (token: string = '') => {
 		method: 'GET',
 		headers: {
 			'Content-Type': 'application/json',
-			...(token && { Authorization: `Bearer ${token}` })
+			Authorization: `Bearer ${token}`
 		}
 	})
 		.then(async (res) => {
